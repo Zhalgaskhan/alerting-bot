@@ -1,0 +1,9 @@
+dags:
+  - dag_id: dag_add_data_to_mongo_garage_servcontract
+    owner: arman
+    team: dwh
+    critical: true
+  - dag_id: vacuum_bloated_tables
+    owner: dwh_admin
+    team: infra
+    critical: false

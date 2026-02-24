@@ -1,0 +1,33 @@
+timezone: "Asia/Almaty"
+
+retention_days: 30
+
+reports:
+  daily_sla:
+    enabled: true
+    cron: "0 9 * * *"   # 09:00 every day
+
+monitors:
+  airflow:
+    enabled: true
+    cron: "*/5 * * * *"
+    params:
+      base_url: "http://airflow-webserver:8080/api/v1"
+      auth_type: "bearer"   # bearer|basic|none
+      token_env: "AIRFLOW_API_TOKEN"
+      lookback_minutes: 1440  # 24h
+      max_failed_list: 15
+
+  postgres:
+    enabled: true
+    cron: "*/2 * * * *"
+    params:
+      checks:
+        - metric: "db_connections"
+          sql: "select count(*)::int from pg_stat_activity"
+        - metric: "long_running_queries"
+          sql: |
+            select count(*)::int
+            from pg_stat_activity
+            where state <> 'idle'
+              and now() - query_start > interval '5 minutes'
